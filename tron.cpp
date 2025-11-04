@@ -1,28 +1,27 @@
 #include <ncurses.h>
-#include <unistd.h>
 #include <stdlib.h>
 #include <time.h>
-#include <chrono>
+#include <unistd.h>
 
 #include "character.h"
 
 #define GAME_Y 21
 #define GAME_X 80
 #define GAME_BORDER 'X'
-#define GAME_TURN_PERIOD 7500
-#define GAME_BOOST_TURN_PERIOD 5000
+#define GAME_TURN_PERIOD 75000
+#define GAME_BOOST_TURN_PERIOD 50000
 
-const char* logo[] =
-  {"8888888 8888888888 8 888888888o.      ,o888888o.     8 b.             8",
-   "      8 8888       8 8888    `88.  . 8888     `88.   8 888o.          8",
-   "      8 8888       8 8888     `88 ,8 8888       `8b  8 Y88888o.       8",
-   "      8 8888       8 8888     ,88 88 8888        `8b 8 .`Y888888o.    8",
-   "      8 8888       8 8888.   ,88\' 88 8888         88 8 8o. `Y888888o. 8",
-   "      8 8888       8 888888888P\'  88 8888         88 8 8`Y8o. `Y88888o8",
-   "      8 8888       8 8888`8b      88 8888        ,8P 8 8   `Y8o. `Y8888",
-   "      8 8888       8 8888 `8b.    `8 8888       ,8P  8 8      `Y8o. `Y8",
-   "      8 8888       8 8888   `8b.   ` 8888     ,88\'   8 8         `Y8o.`",
-   "      8 8888       8 8888     `88.    `8888888P\'     8 8            `Yo"};
+const char *logo[] = {
+    "8888888 8888888888 8 888888888o.      ,o888888o.     8 b.             8",
+    "      8 8888       8 8888    `88.  . 8888     `88.   8 888o.          8",
+    "      8 8888       8 8888     `88 ,8 8888       `8b  8 Y88888o.       8",
+    "      8 8888       8 8888     ,88 88 8888        `8b 8 .`Y888888o.    8",
+    "      8 8888       8 8888.   ,88\' 88 8888         88 8 8o. `Y888888o. 8",
+    "      8 8888       8 888888888P\'  88 8888         88 8 8`Y8o. `Y88888o8",
+    "      8 8888       8 8888`8b      88 8888        ,8P 8 8   `Y8o. `Y8888",
+    "      8 8888       8 8888 `8b.    `8 8888       ,8P  8 8      `Y8o. `Y8",
+    "      8 8888       8 8888   `8b.   ` 8888     ,88\'   8 8         `Y8o.`",
+    "      8 8888       8 8888     `88.    `8888888P\'     8 8            `Yo"};
 
 void init_terminal() {
   initscr();
@@ -42,9 +41,7 @@ void init_terminal() {
   srand(time(0));
 }
 
-void reset_terminal() {
-  endwin();
-}
+void reset_terminal() { endwin(); }
 
 void print_border(character *p1, character *p2) {
   int i;
@@ -73,8 +70,7 @@ void print_border(character *p1, character *p2) {
 }
 
 int show_title_menu() {
-  int logo_y = 3,
-    logo_x = 4;
+  int logo_y = 3, logo_x = 4;
   int i, j;
   attron(A_BOLD);
   attron(COLOR_PAIR(COLOR_BLUE));
@@ -90,33 +86,32 @@ int show_title_menu() {
   mvprintw(j + logo_y + 2, GAME_X / 2 - 5, "1 PLAYER");
   mvprintw(j + logo_y + 3, GAME_X / 2 - 5, "2 PLAYERS");
   mvprintw(j + logo_y + 4, GAME_X / 2 - 5, "QUIT");
-  int cursor_x = GAME_X / 2 - 6,
-    cursor_y = j + logo_y + 2;
-  mvaddch(j + logo_y + 2, GAME_X / 2 - 6, '>');  
+  int cursor_x = GAME_X / 2 - 6, cursor_y = j + logo_y + 2;
+  mvaddch(j + logo_y + 2, GAME_X / 2 - 6, '>');
   while (true) {
     switch (getch()) {
     case KEY_UP:
       if (cursor_y > j + logo_y + 2) {
-	mvaddch(cursor_y, cursor_x, ' ');
-	cursor_y--;
-	mvaddch(cursor_y, cursor_x, '>');
+        mvaddch(cursor_y, cursor_x, ' ');
+        cursor_y--;
+        mvaddch(cursor_y, cursor_x, '>');
       }
       break;
     case KEY_DOWN:
       if (cursor_y < j + logo_y + 4) {
-	mvaddch(cursor_y, cursor_x, ' ');
-	cursor_y++;
-	mvaddch(cursor_y, cursor_x, '>');
+        mvaddch(cursor_y, cursor_x, ' ');
+        cursor_y++;
+        mvaddch(cursor_y, cursor_x, '>');
       }
       break;
     case ' ':
     case KEY_ENTER:
       if (cursor_y == j + logo_y + 2) {
-	return 1;
+        return 1;
       } else if (cursor_y == j + logo_y + 3) {
-	return 2;
+        return 2;
       } else {
-	return 0;
+        return 0;
       }
     case ERR:
       break;
@@ -126,7 +121,7 @@ int show_title_menu() {
 }
 
 void do_explosion(character *loser) {
-  //int j, i;
+  // int j, i;
   attron(A_BOLD);
   attron(COLOR_PAIR(COLOR_RED));
   mvaddch(loser->get_y(), loser->get_x(), 'X');
@@ -186,7 +181,7 @@ int show_end(character *p1, character *p2) {
 int move_player_return_collision(character *c, char map[][GAME_X]) {
   attron(COLOR_PAIR(c->get_color()));
   mvaddch(c->get_y(), c->get_x(), c->get_trail()); // Print char
-  map[c->get_y()][c->get_x()] = c->get_trail(); // Add to char map
+  map[c->get_y()][c->get_x()] = c->get_trail();    // Add to char map
   attroff(COLOR_PAIR(c->get_color()));
 
   c->move();
@@ -203,8 +198,6 @@ int move_player_return_collision(character *c, char map[][GAME_X]) {
   }
   return 0;
 }
-
-
 
 int handle_single_player_input(character *p, int input) {
   switch (input) {
@@ -296,43 +289,44 @@ void handle_control_computer(character *c, char map[][GAME_X]) {
   case dir_up:
     if (map[y - 1][x] != ' ') {
       if (x < GAME_X / 2) {
-	c->set_direction(dir_right);
+        c->set_direction(dir_right);
       } else {
-	c->set_direction(dir_left);
+        c->set_direction(dir_left);
       }
     }
     break;
   case dir_down:
     if (map[y + 1][x] != ' ') {
       if (x < GAME_X / 2) {
-	c->set_direction(dir_right);
+        c->set_direction(dir_right);
       } else {
-	c->set_direction(dir_left);
+        c->set_direction(dir_left);
       }
     }
     break;
   case dir_left:
     if (map[y][x - 1] != ' ') {
       if (y < GAME_Y / 2) {
-	c->set_direction(dir_down);
+        c->set_direction(dir_down);
       } else {
-	c->set_direction(dir_up);
+        c->set_direction(dir_up);
       }
     }
     break;
   case dir_right:
     if (map[y][x + 1] != ' ') {
       if (y < GAME_Y / 2) {
-	c->set_direction(dir_down);
+        c->set_direction(dir_down);
       } else {
-	c->set_direction(dir_up);
+        c->set_direction(dir_up);
       }
     }
     break;
   }
 }
 
-int start_game_single_player(character *PC, character *NPC, char map[][GAME_X]) {
+int start_game_single_player(character *PC, character *NPC,
+                             char map[][GAME_X]) {
   int t;
 
   print_border(PC, NPC);
@@ -345,23 +339,28 @@ int start_game_single_player(character *PC, character *NPC, char map[][GAME_X]) 
     handle_control_computer(NPC, map);
 
     // Update screen
-    if (t % (GAME_TURN_PERIOD - GAME_BOOST_TURN_PERIOD * PC->get_is_boosting()) == 0) {
+    if (t % (GAME_TURN_PERIOD -
+             GAME_BOOST_TURN_PERIOD * PC->get_is_boosting()) ==
+        0) {
       if (move_player_return_collision(PC, map)) {
-	NPC->increment_score();
-	break;
+        NPC->increment_score();
+        break;
       }
     }
-    if (t % (GAME_TURN_PERIOD - GAME_BOOST_TURN_PERIOD * NPC->get_is_boosting()) == 0) {
+    if (t % (GAME_TURN_PERIOD -
+             GAME_BOOST_TURN_PERIOD * NPC->get_is_boosting()) ==
+        0) {
       if (move_player_return_collision(NPC, map)) {
-	PC->increment_score();
-	break;
+        PC->increment_score();
+        break;
       }
     }
   }
   return 0;
 }
 
-int start_game_multi_player(character *PC1, character *PC2, char map[][GAME_X]) {
+int start_game_multi_player(character *PC1, character *PC2,
+                            char map[][GAME_X]) {
   int t;
 
   print_border(PC1, PC2);
@@ -373,16 +372,20 @@ int start_game_multi_player(character *PC1, character *PC2, char map[][GAME_X]) 
     }
 
     // Update screen
-    if (t % (GAME_TURN_PERIOD - GAME_BOOST_TURN_PERIOD * PC1->get_is_boosting()) == 0) {
+    if (t % (GAME_TURN_PERIOD -
+             GAME_BOOST_TURN_PERIOD * PC1->get_is_boosting()) ==
+        0) {
       if (move_player_return_collision(PC1, map)) {
-	PC2->increment_score();
-	break;
+        PC2->increment_score();
+        break;
       }
     }
-    if (t % (GAME_TURN_PERIOD - GAME_BOOST_TURN_PERIOD * PC2->get_is_boosting()) == 0) {
+    if (t % (GAME_TURN_PERIOD -
+             GAME_BOOST_TURN_PERIOD * PC2->get_is_boosting()) ==
+        0) {
       if (move_player_return_collision(PC2, map)) {
-	PC1->increment_score();
-	break;
+        PC1->increment_score();
+        break;
       }
     }
   }
@@ -395,9 +398,9 @@ void init_map(char map[][GAME_X]) {
   for (j = 0; j < GAME_Y; j++) {
     for (i = 0; i < GAME_X; i++) {
       if (j != 0 && j != GAME_Y - 1 && i != 0 && i != GAME_X - 1) {
-	map[j][i] = ' ';
+        map[j][i] = ' ';
       } else {
-	map[j][i] = GAME_BORDER;
+        map[j][i] = GAME_BORDER;
       }
     }
   }
@@ -409,7 +412,7 @@ int main(int argc, char *argv[]) {
   init_terminal();
 
   game_mode = show_title_menu();
-  //game_mode = 1;
+  // game_mode = 1;
   if (game_mode == 0) {
     reset_terminal();
     return 0;
@@ -431,19 +434,19 @@ int main(int argc, char *argv[]) {
       init_map(map);
       switch (game_mode) {
       case 1:
-	if (start_game_single_player(player1, player2, map)) {
-	  reset_terminal();
-	  return 0;
-	}
-	break;
+        if (start_game_single_player(player1, player2, map)) {
+          reset_terminal();
+          return 0;
+        }
+        break;
       case 2:
-	if (start_game_multi_player(player1, player2, map)) {
-	  reset_terminal();
-	  return 0;
-	}
-	break;
+        if (start_game_multi_player(player1, player2, map)) {
+          reset_terminal();
+          return 0;
+        }
+        break;
       }
     }
   } while (show_end(player1, player2));
   return 0;
-} 
+}

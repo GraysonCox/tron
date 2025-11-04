@@ -5,22 +5,18 @@
 
 #define CHARACTER_BOOST_DURATION 25
 
-typedef enum direction {
-  dir_up,
-  dir_down,
-  dir_left,
-  dir_right
-} direction_t;
+typedef enum direction { dir_up, dir_down, dir_left, dir_right } direction_t;
 
 class character {
- protected:
+protected:
   int x, y;
   direction_t dir;
   uint32_t color;
   int boost_left;
   int score;
- public:
- character() : dir(dir_up), color(0), score(0) {}
+
+public:
+  character() : dir(dir_up), color(0), score(0) {}
   character(uint32_t color, int y, int x) {
     this->dir = dir_up;
     this->color = color;
@@ -54,7 +50,10 @@ class character {
   int get_score() { return this->score; }
   void increment_score() { this->score++; }
   int get_is_boosting() { return this->boost_left != 0; }
-  void set_is_boosting(int is_boosting) { if (is_boosting) this->boost_left = CHARACTER_BOOST_DURATION; }
+  void set_is_boosting(int is_boosting) {
+    if (is_boosting)
+      this->boost_left = CHARACTER_BOOST_DURATION;
+  }
   void move() {
     switch (this->dir) {
     case dir_up:
